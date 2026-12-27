@@ -5,15 +5,38 @@ const EVENT = {
   season: "Season 1",
   game: "Smash Karts • Capture the Flag",
   stage: "Group Stage",       // change to "Semifinals" / "Final" later
-  flagsToWin: 6               // a match ends at 6 flags
+  flagsToWin: 6,              // a match ends at 6 flags
+
+  // Group stage deadline
+  // Format: YEAR-MONTH-DAYTHOUR:MIN:SEC+05:30  (+05:30 = India time)
+  deadline: "2026-12-31T23:59:00+05:30",
+  // The same deadline in simple words (shown on the page)
+  deadlineLabel: "31 December, 11:59 PM"
 };
 
-// ===== POINTS RULES =====
-// How many points a team gets for a win and for a loss
-const POINTS = {
-  win: 3,
-  loss: 0
+// ===== PRIZES =====
+// What the winning team gets (shown in the Prizes section)
+const PRIZES = {
+  title: "Champion Team",
+  subtitle: "1 team out of 6 will be crowned champion. All 4 players of that team get:",
+  items: [
+    { icon: "🎨", text: "Discord Profile Decoration (worth $4.99)" },
+    { icon: "👑", text: "Special \"Event Winners\" role for 1 week" }   // \" = a quote mark inside the text
+  ],
+  sponsor: "Nox"
 };
+
+// ===== EVENT CREW =====
+// The people behind the event
+// credit = the short words used in the header line ("Sponsored by Nox")
+const CREW = [
+  { name: "Nox",     emoji: "🎁", role: "Owner • Sponsor",            credit: "Sponsored by" },
+  { name: "Krish",   emoji: "🎙️", role: "Founder • Host",             credit: "Hosted by" },
+  { name: "Logical", emoji: "🛠️", role: "Girl Owner • Event Manager", credit: "Managed by" }
+];
+
+// A small memory line shown under the crew
+const CREW_MEMORY = "Season 1 of the Pyare Pookies Championship was brought to life by these three, together. ☁️🕊️";
 
 // ===== TEAMS =====
 // id      = short unique name used in MATCHES (lowercase, no spaces)
@@ -82,7 +105,7 @@ const TEAMS = [
 // ===== MATCHES =====
 // score1 = flags of team1, score2 = flags of team2
 // null means "not played yet"
-// After a match, fill like: score1: 6, score2: 4, mvp: "PlayerName"
+// After a match, fill like: score1: 6, score2: 2, mvp: "PlayerName"
 const MATCHES = [
   // Group A
   { group: "A", team1: "juliet",  team2: "antonio", score1: null, score2: null, mvp: "" },

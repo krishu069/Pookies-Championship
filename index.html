@@ -34,29 +34,26 @@
   <!-- Everything lives inside this centered box -->
   <main class="app">
 
-    <!-- ===== HEADER: mascot + event name + quick stats ===== -->
+    <!-- ===== HEADER: mascot + event name + credits + countdown + stats ===== -->
     <header class="hero">
 
       <!-- Mascot: two little birds sitting together on a cloud = friendship + trust -->
       <svg class="mascot" viewBox="0 0 160 120" aria-hidden="true">
         <!-- Small heart between the two birds -->
         <path class="heart" d="M80 16 C76 8 66 10 68 18 C69 23 80 28 80 28 C80 28 91 23 92 18 C94 10 84 8 80 16 Z" />
-
         <!-- Bird 1 (left, looking right) -->
-        <ellipse class="bird-1" cx="54" cy="52" rx="20" ry="17" />   <!-- round body -->
-        <path class="wing" d="M44 52 Q52 64 62 54" />                  <!-- wing line -->
-        <circle class="pet-eye" cx="60" cy="46" r="3.5" />             <!-- eye -->
-        <polygon class="beak" points="72,49 79,52 72,55" />            <!-- small triangle beak -->
-        <ellipse class="blush" cx="64" cy="54" rx="4" ry="2.5" />      <!-- cheek blush -->
-
+        <ellipse class="bird-1" cx="54" cy="52" rx="20" ry="17" />
+        <path class="wing" d="M44 52 Q52 64 62 54" />
+        <circle class="pet-eye" cx="60" cy="46" r="3.5" />
+        <polygon class="beak" points="72,49 79,52 72,55" />
+        <ellipse class="blush" cx="64" cy="54" rx="4" ry="2.5" />
         <!-- Bird 2 (right, looking left) -->
         <ellipse class="bird-2" cx="106" cy="52" rx="20" ry="17" />
         <path class="wing" d="M116 52 Q108 64 98 54" />
         <circle class="pet-eye" cx="100" cy="46" r="3.5" />
         <polygon class="beak" points="88,49 81,52 88,55" />
         <ellipse class="blush" cx="96" cy="54" rx="4" ry="2.5" />
-
-        <!-- Fluffy cloud drawn LAST so it sits in front of the birds' bottoms (like a cosy nest) -->
+        <!-- Fluffy cloud drawn LAST so it sits in front of the birds' bottoms -->
         <path class="cloud-shape" d="M30 100 Q14 100 16 86 Q18 74 32 76 Q34 62 50 64 Q58 56 72 62 Q82 56 96 60 Q110 56 116 66 Q132 64 136 78 Q146 80 144 92 Q142 102 128 100 Z" />
       </svg>
 
@@ -66,29 +63,42 @@
       <p class="game" id="event-game"></p>
       <span class="stage-pill" id="event-stage"></span>
 
+      <!-- Small credits line: Sponsored by • Hosted by • Managed by (filled by app.js) -->
+      <p class="credits-strip" id="credits-strip"></p>
+
+      <!-- ===== DEADLINE COUNTDOWN ===== -->
+      <div class="card countdown-card">
+        <!-- Line above the timer, e.g. "Group stage ends in" -->
+        <p class="countdown-title" id="countdown-title"></p>
+        <!-- app.js fills the 4 boxes (days, hours, minutes, seconds) here -->
+        <div class="countdown" id="countdown"></div>
+        <!-- Exact deadline written in words -->
+        <p class="deadline-text" id="deadline-text"></p>
+      </div>
+
       <!-- Three small stat boxes -->
       <div class="stats">
         <div class="stat"><span id="stat-played">0</span><small>Matches played</small></div>
+        <div class="stat"><span id="stat-left">0</span><small>Matches left</small></div>
         <div class="stat"><span id="stat-flags">0</span><small>Total flags</small></div>
-        <div class="stat"><span id="stat-teams">0</span><small>Teams</small></div>
       </div>
     </header>
 
     <!-- ===== POINTS TABLE ===== -->
     <section class="section">
       <h2>🏆 Points Table</h2>
-      <!-- app.js puts the Group A table inside this div -->
+      <!-- app.js puts the Group A table (and decider note, if needed) here -->
       <div class="card">
         <h3>Group A</h3>
         <div id="table-A"></div>
       </div>
-      <!-- app.js puts the Group B table inside this div -->
+      <!-- app.js puts the Group B table here -->
       <div class="card">
         <h3>Group B</h3>
         <div id="table-B"></div>
       </div>
-      <!-- Short rules line, filled by app.js -->
-      <p class="note" id="rules-note"></p>
+      <!-- Short line explaining the columns -->
+      <p class="note">W = Wins • L = Losses • M = Margin • F = Total flags<br>Ranking: Wins → Margin → Total flags → Decider match</p>
     </section>
 
     <!-- ===== SEMIFINALS ===== -->
@@ -117,6 +127,57 @@
     <section class="section">
       <h2>⭐ Most MVPs</h2>
       <div class="card" id="mvps"></div>
+    </section>
+
+    <!-- ===== PRIZES ===== -->
+    <section class="section">
+      <h2>🎁 Prizes</h2>
+      <!-- app.js fills this card from PRIZES in data.js -->
+      <div class="card prize-card" id="prizes"></div>
+    </section>
+
+    <!-- ===== RULES (same as the Discord announcement) ===== -->
+    <section class="section">
+      <h2>📜 Rules</h2>
+      <div class="card rules">
+
+        <h3>⏰ Deadline</h3>
+        <!-- The date here is filled by app.js from data.js -->
+        <p>Each team must finish <b>both matches</b> by <b id="rules-deadline"></b>.</p>
+        <p>There is no fixed match time. Both captains talk and decide it together.</p>
+
+        <h3>⚔️ Format</h3>
+        <ul>
+          <li>Each team plays the other 2 teams of its group = <b>2 matches</b>.</li>
+          <li>The first team to reach <b>6 flags</b> wins the match.</li>
+          <li><b>Top 2</b> teams from each group go to the semifinals.</li>
+        </ul>
+
+        <h3>📊 Margin Points</h3>
+        <p>If a match ends <b>6-2</b>:</p>
+        <ul>
+          <li>✅ Winning team: <b>+4</b></li>
+          <li>❌ Losing team: <b>-4</b></li>
+        </ul>
+        <p>So fight for every flag, even when losing. That 1 flag can take you to the semifinal! 🚩</p>
+
+        <h3>🥇 If teams are tied</h3>
+        <p><b>Wins → Margin → Total flags → Decider match</b></p>
+
+        <h3>📸 After the match</h3>
+        <p>Send a screenshot of the final score in the server.</p>
+      </div>
+    </section>
+
+    <!-- ===== EVENT CREW (the people behind the event) ===== -->
+    <section class="section">
+      <h2>💖 Event Crew</h2>
+      <div class="card">
+        <!-- app.js fills the crew rows here from CREW in data.js -->
+        <div id="crew"></div>
+        <!-- A little memory line, so everyone remembers who made Season 1 happen -->
+        <p class="crew-memory" id="crew-memory"></p>
+      </div>
     </section>
 
     <!-- ===== FOOTER: server credit + invite ===== -->

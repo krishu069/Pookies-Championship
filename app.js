@@ -12,15 +12,26 @@ function isPlayed(match) {
   return match.score1 !== null && match.score2 !== null;
 }
 
+// Has the group stage deadline already passed? (true / false)
+function isDeadlinePassed() {
+  return Date.now() > new Date(EVENT.deadline).getTime();
+}
+
+// Shows a number with a sign: 4 → "+4", -4 → "-4", 0 → "0"
+function withSign(num) {
+  return num > 0 ? '+' + num : String(num);
+}
+
 // ===== POINTS TABLE CALCULATION =====
 // Builds the sorted table for one group ("A" or "B")
+// Ranking rule: Wins → Margin → Total flags → (still tied = Decider match)
 function calculateTable(group) {
 
   // Step 1: create an empty stats row for every team in this group
   const rows = TEAMS
-    .filter(function (team) { return team.group === group; })   // keep only this group's teams
-    .map(function (team) {                                      // turn each team into a stats row
-      return { team: team, played: 0, won: 0, lost: 0, flagsFor: 0, flagsAgainst: 0, points: 0 };
+    .filter(function (team) { return team.group === group; })
+    .map(function (team) {
+      return { team: team, played: 0, won: 0, lost: 0, flagsFor: 0, flagsAgainst: 0 };
     });
 
   // Small helper: find the row of a team by its id
@@ -28,16 +39,14 @@ function calculateTable(group) {
     return rows.find(function (row) { return row.team.id === id; });
   }
 
-  // Step 2: go through every match and add up the stats
+  // Step 2: go through every played match of this group and add up the stats
   MATCHES.forEach(function (match) {
-    // Skip matches from the other group or matches not played yet
     if (match.group !== group || !isPlayed(match)) return;
 
-    const r1 = rowOf(match.team1);   // stats row of team 1
-    const r2 = rowOf(match.team2);   // stats row of team 2
+    const r1 = rowOf(match.team1);
+    const r2 = rowOf(match.team2);
     if (!r1 || !r2) return;          // safety: skip if a team id has a typo
 
-    // Both teams played one more match
     r1.played++;
     r2.played++;
 
@@ -47,56 +56,75 @@ function calculateTable(group) {
     r2.flagsFor += match.score2;
     r2.flagsAgainst += match.score1;
 
-    // Decide the winner and give points
+    // Count wins and losses
     if (match.score1 > match.score2) {
-      r1.won++;  r1.points += POINTS.win;
-      r2.lost++; r2.points += POINTS.loss;
+      r1.won++;
+      r2.lost++;
     } else if (match.score2 > match.score1) {
-      r2.won++;  r2.points += POINTS.win;
-      r1.lost++; r1.points += POINTS.loss;
+      r2.won++;
+      r1.lost++;
     }
   });
 
-  // Step 3: flag difference = flags scored minus flags conceded
+  // Step 3: margin = flags scored minus flags conceded
+  // (a 6-2 win gives +4, the 6-2 loss gives -4, and all matches add up)
   rows.forEach(function (row) {
-    row.fd = row.flagsFor - row.flagsAgainst;
+    row.margin = row.flagsFor - row.flagsAgainst;
   });
 
-  // Step 4: sort → most points first, then better FD, then more flags scored
+  // Step 4: sort → more wins first, then better margin, then more total flags
   rows.sort(function (a, b) {
-    if (b.points !== a.points) return b.points - a.points;
-    if (b.fd !== a.fd) return b.fd - a.fd;
+    if (b.won !== a.won) return b.won - a.won;
+    if (b.margin !== a.margin) return b.margin - a.margin;
     return b.flagsFor - a.flagsFor;
   });
 
   return rows;
 }
 
+// Are two table rows tied on everything (wins, margin and flags)?
+function isFullTie(a, b) {
+  return a.won === b.won && a.margin === b.margin && a.flagsFor === b.flagsFor;
+}
+
+// Have all matches of this group been played?
+function isGroupDone(group) {
+  return MATCHES
+    .filter(function (match) { return match.group === group; })
+    .every(isPlayed);
+}
+
 // ===== SHOW THE POINTS TABLE =====
 function renderTable(group) {
   const rows = calculateTable(group);
 
-  // Start building the table HTML as one long text
+  // Table head: # | Team | P | W | L | M | F
   let html = '<table class="points"><thead><tr>' +
-    '<th>#</th><th class="left">Team</th><th>P</th><th>W</th><th>L</th><th>FD</th><th>Pts</th>' +
+    '<th>#</th><th class="left">Team</th><th>P</th><th>W</th><th>L</th><th>M</th><th>F</th>' +
     '</tr></thead><tbody>';
 
   rows.forEach(function (row, index) {
-    const qualified = index < 2;                           // top 2 go to semis
-    const fdText = row.fd > 0 ? '+' + row.fd : row.fd;     // show +3 instead of 3
+    const qualified = index < 2;     // top 2 go to the semifinals
 
     html += '<tr class="' + (qualified ? 'qualify' : '') + '">' +
       '<td><span class="rank">' + (index + 1) + '</span></td>' +
       '<td class="left">' + row.team.emoji + ' ' + row.team.name + '</td>' +
       '<td>' + row.played + '</td>' +
-      '<td>' + row.won + '</td>' +
+      '<td class="pts">' + row.won + '</td>' +
       '<td>' + row.lost + '</td>' +
-      '<td>' + fdText + '</td>' +
-      '<td class="pts">' + row.points + '</td>' +
+      '<td>' + withSign(row.margin) + '</td>' +
+      '<td>' + row.flagsFor + '</td>' +
       '</tr>';
   });
 
   html += '</tbody></table>';
+
+  // If the group is finished and 2nd and 3rd are tied on everything,
+  // nobody knows who qualifies → they need a decider match
+  if (isGroupDone(group) && rows.length >= 3 && isFullTie(rows[1], rows[2])) {
+    html += '<p class="decider">🎲 Decider match needed: ' +
+      rows[1].team.name + ' vs ' + rows[2].team.name + '</p>';
+  }
 
   // Put the finished table inside the right div (table-A or table-B)
   document.getElementById('table-' + group).innerHTML = html;
@@ -108,7 +136,7 @@ function renderSemis() {
   const a = calculateTable('A');
   const b = calculateTable('B');
 
-  // Are all group matches finished?
+  // Confirmed only when every group match is played
   const allDone = MATCHES.every(isPlayed);
   document.getElementById('semi-status').textContent =
     allDone ? '✅ Confirmed' : '🔮 Projected (if the groups ended now)';
@@ -129,6 +157,7 @@ function renderSemis() {
 
 // ===== SHOW ALL MATCHES =====
 function renderMatches() {
+  const late = isDeadlinePassed();   // checked once for all matches
   let html = '';
 
   MATCHES.forEach(function (match) {
@@ -147,12 +176,16 @@ function renderMatches() {
       ? '<span class="score">' + match.score1 + ' – ' + match.score2 + '</span>'
       : '<span class="vs">VS</span>';
 
-    // Bottom line: MVP if played, "Upcoming" if not
+    // Bottom line changes with the match status
     let meta = 'Group ' + match.group + ' • ';
     if (played) {
-      meta += match.mvp ? '⭐ MVP: ' + match.mvp : 'Finished';
+      const margin = Math.abs(match.score1 - match.score2);    // e.g. 6-2 → 4
+      meta += 'Margin ±' + margin;
+      if (match.mvp) meta += ' • ⭐ MVP: ' + match.mvp;
+    } else if (late) {
+      meta += '<span class="overdue">⚠️ Deadline passed</span>';
     } else {
-      meta += '⏳ Upcoming';
+      meta += '⏳ Play before ' + EVENT.deadlineLabel;
     }
 
     html += '<div class="card">' +
@@ -228,6 +261,43 @@ function renderMVPs() {
   }).join('');
 }
 
+// ===== SHOW PRIZES =====
+function renderPrizes() {
+  // Turn each prize into a <li> with its icon
+  const itemsHtml = PRIZES.items.map(function (item) {
+    return '<li>' + item.icon + ' ' + item.text + '</li>';
+  }).join('');
+
+  document.getElementById('prizes').innerHTML =
+    '<div class="trophy">🏆</div>' +
+    '<h3>' + PRIZES.title + '</h3>' +
+    '<p class="prize-sub">' + PRIZES.subtitle + '</p>' +
+    '<ul class="prize-list">' + itemsHtml + '</ul>' +
+    '<p class="prize-sponsor">🎁 Prizes sponsored by <b>' + PRIZES.sponsor + '</b></p>';
+}
+
+// ===== SHOW EVENT CREW + HEADER CREDITS LINE =====
+function renderCrew() {
+  // Header line: "🎁 Sponsored by Nox • 🎙️ Hosted by Krish • 🛠️ Managed by Logical"
+  document.getElementById('credits-strip').textContent = CREW.map(function (person) {
+    return person.emoji + ' ' + person.credit + ' ' + person.name;
+  }).join(' • ');
+
+  // Crew card: one row per person (emoji bubble + name + role)
+  document.getElementById('crew').innerHTML = CREW.map(function (person) {
+    return '<div class="crew-row">' +
+      '<span class="crew-emoji">' + person.emoji + '</span>' +
+      '<div>' +
+        '<p class="crew-name">' + person.name + '</p>' +
+        '<p class="crew-role">' + person.role + '</p>' +
+      '</div>' +
+      '</div>';
+  }).join('');
+
+  // The memory line under the crew
+  document.getElementById('crew-memory').textContent = CREW_MEMORY;
+}
+
 // ===== SHOW HEADER INFO + STATS =====
 function renderHeader() {
   // Fill event texts from data.js
@@ -236,26 +306,76 @@ function renderHeader() {
   document.getElementById('event-game').textContent = EVENT.game;
   document.getElementById('event-stage').textContent = EVENT.stage;
 
-  // Count played matches and total flags
+  // Deadline written in words (under the timer and in the rules)
+  document.getElementById('deadline-text').textContent = '📅 Deadline: ' + EVENT.deadlineLabel;
+  document.getElementById('rules-deadline').textContent = EVENT.deadlineLabel;
+
+  // Count played matches, matches left and total flags
   const playedMatches = MATCHES.filter(isPlayed);
   const totalFlags = playedMatches.reduce(function (sum, match) {
     return sum + match.score1 + match.score2;
   }, 0);
 
   document.getElementById('stat-played').textContent = playedMatches.length + '/' + MATCHES.length;
+  document.getElementById('stat-left').textContent = MATCHES.length - playedMatches.length;
   document.getElementById('stat-flags').textContent = totalFlags;
-  document.getElementById('stat-teams').textContent = TEAMS.length;
+}
 
-  // Rules line under the tables
-  document.getElementById('rules-note').textContent =
-    'Win = ' + POINTS.win + ' pts • First to ' + EVENT.flagsToWin + ' flags • Tie-breaker: Flag Difference (FD) • Top 2 of each group → Semifinals';
+// ===== LIVE COUNTDOWN TIMER =====
+// Updates every second until the deadline
+function startCountdown() {
+  const title = document.getElementById('countdown-title');
+  const box = document.getElementById('countdown');
+  const deadline = new Date(EVENT.deadline).getTime();  // deadline in milliseconds
+  let timer = null;                                     // will hold the setInterval id
+
+  // Builds one small box, e.g. "04" over "Days"
+  function timeBox(value, label) {
+    const twoDigits = String(value).padStart(2, '0');   // 4 → "04"
+    return '<div class="time-box"><span>' + twoDigits + '</span><small>' + label + '</small></div>';
+  }
+
+  // Runs once now, then every second
+  function tick() {
+    const diff = deadline - Date.now();                 // milliseconds left
+
+    // Deadline reached: show a message and stop the timer
+    if (diff <= 0) {
+      title.textContent = '⌛ Group stage deadline is over';
+      box.innerHTML = '';
+      if (timer) clearInterval(timer);
+      return false;                                     // tells us "stop"
+    }
+
+    // Convert milliseconds into days, hours, minutes and seconds
+    const days = Math.floor(diff / 86400000);           // 1 day = 86,400,000 ms
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+
+    title.textContent = '⏳ Group stage ends in';
+    box.innerHTML =
+      timeBox(days, 'Days') +
+      timeBox(hours, 'Hours') +
+      timeBox(minutes, 'Mins') +
+      timeBox(seconds, 'Secs');
+    return true;                                        // tells us "keep going"
+  }
+
+  // Start the repeating timer only if the deadline is still ahead
+  if (tick()) {
+    timer = setInterval(tick, 1000);                    // 1000 ms = 1 second
+  }
 }
 
 // ===== START: run everything when the page loads =====
 renderHeader();
+renderCrew();
+startCountdown();
 renderTable('A');
 renderTable('B');
 renderSemis();
 renderMatches();
 renderTeams();
 renderMVPs();
+renderPrizes();

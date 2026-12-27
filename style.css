@@ -14,6 +14,7 @@
   --bird-2: #ffd68a;                 /* right mascot bird (yellow) */
   --beak: #ff9f43;                   /* beak color */
   --blush: #ff9fbf;                  /* cheek blush + heart */
+  --gold: #ffd68a;                   /* prize card highlight */
 }
 
 /* ===== RESET: remove the browser's default spacing ===== */
@@ -174,12 +175,65 @@ h1 {
   50% { opacity: 0; }           /* disappear halfway, then come back */
 }
 
+/* Small credits line under the stage pill */
+.credits-strip {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* ===== DEADLINE COUNTDOWN ===== */
+.countdown-card {
+  margin-top: 16px;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.countdown-title {
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+/* 4 boxes in one row: Days | Hours | Mins | Secs */
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.time-box {
+  background: var(--accent-soft);
+  border-radius: 14px;
+  padding: 8px 4px;
+}
+
+/* The big number */
+.time-box span {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* The small label under the number */
+.time-box small {
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.deadline-text {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 /* Three stat boxes in one row */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr); /* 3 equal columns */
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .stat {
@@ -281,6 +335,16 @@ table.points {
   font-size: 1.1rem;
 }
 
+/* "Decider match needed" note under a table */
+.decider {
+  margin-top: 10px;
+  text-align: center;
+  font-weight: 800;
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 6px;
+}
+
 /* ===== SEMIFINALS ===== */
 .tag {
   display: inline-block;
@@ -342,6 +406,12 @@ table.points {
   margin-top: 6px;
 }
 
+/* Red-ish warning for matches not played before the deadline */
+.overdue {
+  color: #d64545;
+  font-weight: 800;
+}
+
 /* ===== TEAMS ===== */
 .teams-grid {
   display: grid;
@@ -389,6 +459,107 @@ table.points {
   border-top: 2px dashed var(--accent-soft);
 }
 
+/* ===== PRIZES ===== */
+.prize-card {
+  text-align: center;
+  border-top: 6px solid var(--gold);  /* golden top line */
+}
+
+/* Big trophy that gently floats */
+.trophy {
+  font-size: 2.6rem;
+  line-height: 1;
+  animation: float 3s ease-in-out infinite;
+}
+
+.prize-sub {
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+
+.prize-list {
+  list-style: none;
+  text-align: left;
+}
+
+/* Each prize in its own soft box */
+.prize-list li {
+  background: var(--accent-soft);
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.prize-sponsor {
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+/* ===== RULES SECTION ===== */
+.rules h3 {
+  margin-top: 14px;
+}
+
+.rules h3:first-child {
+  margin-top: 0;               /* no extra gap above the first heading */
+}
+
+.rules p,
+.rules li {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.rules ul {
+  padding-left: 20px;          /* space for bullet dots */
+  margin: 4px 0;
+}
+
+/* ===== EVENT CREW ===== */
+.crew-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+/* Dashed line between crew members */
+.crew-row + .crew-row {
+  border-top: 2px dashed var(--accent-soft);
+}
+
+/* Round emoji bubble on the left */
+.crew-emoji {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;              /* never squeeze the circle */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+
+.crew-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.crew-role {
+  font-size: 0.85rem;
+}
+
+/* The little "memory" line under the crew */
+.crew-memory {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
 /* ===== FOOTER ===== */
 .footer {
   text-align: center;
@@ -416,7 +587,7 @@ table.points {
 /* ===== RESPECT "REDUCE MOTION" SETTING ===== */
 /* Some people turn off animations in phone/PC settings, so we stop them here */
 @media (prefers-reduced-motion: reduce) {
-  .cloud, .bird, .mascot, .stage-pill::before {
+  .cloud, .bird, .mascot, .trophy, .stage-pill::before {
     animation: none;
   }
 }
