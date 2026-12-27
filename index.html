@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- UTF-8 lets emojis and special characters show correctly -->
+  <meta charset="UTF-8">
+  <!-- Makes the page fit nicely on phone screens -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Text shown on the browser tab -->
+  <title>Championship | Pyare Pookies</title>
+  <!-- Load the round, cute "Baloo 2" font from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+  <!-- Connect our design file -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ===== SKY BACKGROUND: floating clouds + flying birds ===== -->
+  <!-- aria-hidden = screen readers skip this, it's only decoration -->
+  <div class="sky" aria-hidden="true">
+    <!-- 4 clouds, each with its own size, height and speed (set in CSS) -->
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="cloud c4"></div>
+    <!-- 4 small birds, each one is a simple "m" shaped line -->
+    <svg class="bird b1" viewBox="0 0 40 20"><path d="M2 12 Q10 2 20 10 Q30 2 38 12" /></svg>
+    <svg class="bird b2" viewBox="0 0 40 20"><path d="M2 12 Q10 2 20 10 Q30 2 38 12" /></svg>
+    <svg class="bird b3" viewBox="0 0 40 20"><path d="M2 12 Q10 2 20 10 Q30 2 38 12" /></svg>
+    <svg class="bird b4" viewBox="0 0 40 20"><path d="M2 12 Q10 2 20 10 Q30 2 38 12" /></svg>
+  </div>
+
+  <!-- Everything lives inside this centered box -->
+  <main class="app">
+
+    <!-- ===== HEADER: mascot + event name + quick stats ===== -->
+    <header class="hero">
+
+      <!-- Mascot: two little birds sitting together on a cloud = friendship + trust -->
+      <svg class="mascot" viewBox="0 0 160 120" aria-hidden="true">
+        <!-- Small heart between the two birds -->
+        <path class="heart" d="M80 16 C76 8 66 10 68 18 C69 23 80 28 80 28 C80 28 91 23 92 18 C94 10 84 8 80 16 Z" />
+
+        <!-- Bird 1 (left, looking right) -->
+        <ellipse class="bird-1" cx="54" cy="52" rx="20" ry="17" />   <!-- round body -->
+        <path class="wing" d="M44 52 Q52 64 62 54" />                  <!-- wing line -->
+        <circle class="pet-eye" cx="60" cy="46" r="3.5" />             <!-- eye -->
+        <polygon class="beak" points="72,49 79,52 72,55" />            <!-- small triangle beak -->
+        <ellipse class="blush" cx="64" cy="54" rx="4" ry="2.5" />      <!-- cheek blush -->
+
+        <!-- Bird 2 (right, looking left) -->
+        <ellipse class="bird-2" cx="106" cy="52" rx="20" ry="17" />
+        <path class="wing" d="M116 52 Q108 64 98 54" />
+        <circle class="pet-eye" cx="100" cy="46" r="3.5" />
+        <polygon class="beak" points="88,49 81,52 88,55" />
+        <ellipse class="blush" cx="96" cy="54" rx="4" ry="2.5" />
+
+        <!-- Fluffy cloud drawn LAST so it sits in front of the birds' bottoms (like a cosy nest) -->
+        <path class="cloud-shape" d="M30 100 Q14 100 16 86 Q18 74 32 76 Q34 62 50 64 Q58 56 72 62 Q82 56 96 60 Q110 56 116 66 Q132 64 136 78 Q146 80 144 92 Q142 102 128 100 Z" />
+      </svg>
+
+      <!-- These texts are filled by app.js using data.js -->
+      <p class="season" id="event-season"></p>
+      <h1 id="event-name"></h1>
+      <p class="game" id="event-game"></p>
+      <span class="stage-pill" id="event-stage"></span>
+
+      <!-- Three small stat boxes -->
+      <div class="stats">
+        <div class="stat"><span id="stat-played">0</span><small>Matches played</small></div>
+        <div class="stat"><span id="stat-flags">0</span><small>Total flags</small></div>
+        <div class="stat"><span id="stat-teams">0</span><small>Teams</small></div>
+      </div>
+    </header>
+
+    <!-- ===== POINTS TABLE ===== -->
+    <section class="section">
+      <h2>🏆 Points Table</h2>
+      <!-- app.js puts the Group A table inside this div -->
+      <div class="card">
+        <h3>Group A</h3>
+        <div id="table-A"></div>
+      </div>
+      <!-- app.js puts the Group B table inside this div -->
+      <div class="card">
+        <h3>Group B</h3>
+        <div id="table-B"></div>
+      </div>
+      <!-- Short rules line, filled by app.js -->
+      <p class="note" id="rules-note"></p>
+    </section>
+
+    <!-- ===== SEMIFINALS ===== -->
+    <section class="section">
+      <h2>⚔️ Semifinals</h2>
+      <div class="card">
+        <!-- Shows "Projected" or "Confirmed" -->
+        <span class="tag" id="semi-status"></span>
+        <div id="semis"></div>
+      </div>
+    </section>
+
+    <!-- ===== MATCHES ===== -->
+    <section class="section">
+      <h2>🚩 Matches</h2>
+      <div id="matches"></div>
+    </section>
+
+    <!-- ===== TEAMS ===== -->
+    <section class="section">
+      <h2>👥 Teams</h2>
+      <div class="teams-grid" id="teams"></div>
+    </section>
+
+    <!-- ===== MVP LEADERBOARD ===== -->
+    <section class="section">
+      <h2>⭐ Most MVPs</h2>
+      <div class="card" id="mvps"></div>
+    </section>
+
+    <!-- ===== FOOTER: server credit + invite ===== -->
+    <footer class="footer">
+      <p>Made with 💖 by <strong>Pyare Pookies</strong></p>
+      <!-- target="_blank" opens a new tab, rel="noopener" is for safety -->
+      <a class="btn" href="https://discord.gg/AtpsrFRbW7" target="_blank" rel="noopener">💬 Join Pyare Pookies</a>
+    </footer>
+
+  </main>
+
+  <!-- Load data first, then the logic that uses it (order matters!) -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

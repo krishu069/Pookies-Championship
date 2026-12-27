@@ -1,0 +1,422 @@
+/* ===== THEME COLORS ===== */
+/* Change ONLY this block to change the whole look of the page. */
+/* Current theme: Pookie Sky – Morning */
+:root {
+  --sky-top: #bfe3ff;                /* sky color at the top of the page */
+  --sky-bottom: #fff4ec;             /* soft warm color at the bottom */
+  --card: rgba(255, 255, 255, 0.85); /* white cards, slightly see-through */
+  --accent: #5b9dff;                 /* main color (pills, highlights) */
+  --accent-soft: #dcecff;            /* light accent (qualified rows) */
+  --text: #24406b;                   /* text + outlines (deep night blue) */
+  --line: #c9ddf5;                   /* soft border color for cards */
+  --cloud: #ffffff;                  /* cloud color */
+  --bird-1: #ffb3c7;                 /* left mascot bird (pink) */
+  --bird-2: #ffd68a;                 /* right mascot bird (yellow) */
+  --beak: #ff9f43;                   /* beak color */
+  --blush: #ff9fbf;                  /* cheek blush + heart */
+}
+
+/* ===== RESET: remove the browser's default spacing ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box; /* width includes padding + border, easier sizing */
+}
+
+/* ===== WHOLE PAGE ===== */
+body {
+  font-family: 'Baloo 2', sans-serif;
+  color: var(--text);
+  /* Sky gradient: blue at top fading to warm at the bottom */
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+  background-attachment: fixed;      /* gradient stays still while scrolling */
+  min-height: 100vh;
+}
+
+/* ===== SKY LAYER (clouds + birds) ===== */
+.sky {
+  position: fixed;        /* stays on screen, doesn't scroll */
+  inset: 0;               /* covers the full screen */
+  z-index: -1;            /* sits behind all content */
+  overflow: hidden;       /* hide clouds/birds outside the screen */
+  pointer-events: none;   /* clicks pass through */
+}
+
+/* One cloud = a rounded pill + 2 round bumps (::before and ::after) */
+.cloud {
+  position: absolute;
+  height: 40px;
+  background: var(--cloud);
+  border-radius: 100px;
+  opacity: 0.9;
+  animation: drift linear infinite;  /* moves slowly left → right forever */
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: var(--cloud);
+  border-radius: 50%;
+}
+
+.cloud::before { width: 50%; height: 140%; top: -60%; left: 15%; }  /* big bump */
+.cloud::after  { width: 35%; height: 110%; top: -40%; right: 15%; } /* small bump */
+
+/* Each cloud: different size, height and speed. */
+/* Negative delay = the cloud starts mid-way, so the sky isn't empty at first */
+.c1 { width: 140px; top: 10%; animation-duration: 60s; animation-delay: -10s; }
+.c2 { width: 100px; top: 32%; animation-duration: 80s; animation-delay: -45s; }
+.c3 { width: 160px; top: 58%; animation-duration: 70s; animation-delay: -25s; }
+.c4 { width: 90px;  top: 82%; animation-duration: 90s; animation-delay: -60s; }
+
+@keyframes drift {
+  from { transform: translateX(-200px); }  /* start outside on the left */
+  to   { transform: translateX(110vw); }   /* end outside on the right */
+}
+
+/* Flying birds: fly across (left) + flap wings (scaleY) at the same time */
+.bird {
+  position: absolute;
+  width: 28px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.45;                         /* soft, not distracting */
+  animation-name: fly, flap;             /* two animations together */
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+}
+
+/* Each bird: height, size, flying speed and flapping speed */
+.b1 { top: 16%; animation-duration: 28s, 0.6s; animation-delay: -5s, 0s; }
+.b2 { top: 19%; width: 20px; animation-duration: 28s, 0.5s; animation-delay: -6.5s, 0s; } /* b1's buddy */
+.b3 { top: 45%; animation-duration: 36s, 0.7s; animation-delay: -20s, 0s; }
+.b4 { top: 70%; width: 22px; animation-duration: 42s, 0.6s; animation-delay: -12s, 0s; }
+
+@keyframes fly {
+  from { left: -40px; }   /* start off-screen left */
+  to   { left: 105vw; }   /* end off-screen right */
+}
+
+@keyframes flap {
+  0%, 100% { transform: scaleY(1); }   /* wings up */
+  50%      { transform: scaleY(0.4); } /* wings squeezed = flap */
+}
+
+/* ===== MAIN COLUMN ===== */
+.app {
+  max-width: 480px;         /* phone-sized even on laptop */
+  margin: 0 auto;           /* center horizontally */
+  padding: 24px 16px 40px;
+}
+
+/* ===== HEADER ===== */
+.hero {
+  text-align: center;
+}
+
+.mascot {
+  width: 150px;
+  animation: float 3s ease-in-out infinite; /* slow, peaceful floating */
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* Mascot parts get their colors from the theme variables */
+.bird-1      { fill: var(--bird-1); stroke: var(--text); stroke-width: 3.5; }
+.bird-2      { fill: var(--bird-2); stroke: var(--text); stroke-width: 3.5; }
+.wing        { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
+.pet-eye     { fill: var(--text); }
+.beak        { fill: var(--beak); stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.blush       { fill: var(--blush); }
+.heart       { fill: var(--blush); }
+.cloud-shape { fill: var(--cloud); stroke: var(--text); stroke-width: 3.5; stroke-linejoin: round; }
+
+.season {
+  font-weight: 800;
+  letter-spacing: 2px;          /* spread letters a bit */
+  text-transform: uppercase;    /* SEASON 1 */
+  font-size: 0.85rem;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.game {
+  margin: 4px 0 10px;
+}
+
+/* "Group Stage" pill with a blinking live dot */
+.stage-pill {
+  display: inline-block;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 800;
+  padding: 4px 14px;
+  border: 2px solid var(--line);
+  border-radius: 999px;         /* very round = pill shape */
+}
+
+.stage-pill::before {
+  content: "● ";                /* the live dot */
+  animation: blink 1.2s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }           /* disappear halfway, then come back */
+}
+
+/* Three stat boxes in one row */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 equal columns */
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.stat {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 6px;
+  box-shadow: 0 6px 18px rgba(36, 64, 107, 0.12); /* soft floating shadow */
+  backdrop-filter: blur(6px);                     /* frosted-glass effect */
+}
+
+.stat span {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat small {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ===== SECTIONS + CARDS ===== */
+.section {
+  margin-top: 28px;
+}
+
+h2 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+
+h3 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(36, 64, 107, 0.12); /* soft floating shadow */
+  backdrop-filter: blur(6px);                     /* frosted-glass effect */
+  margin-bottom: 16px;
+}
+
+.note {
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ===== POINTS TABLE ===== */
+table.points {
+  width: 100%;
+  border-collapse: collapse;   /* no double borders between cells */
+  text-align: center;
+}
+
+.points th {
+  font-size: 0.8rem;
+  padding: 6px 4px;
+  border-bottom: 2px dashed var(--accent-soft);
+}
+
+.points td {
+  padding: 8px 4px;
+}
+
+.points .left {
+  text-align: left;            /* team names look better left-aligned */
+}
+
+/* Top 2 teams get a soft highlighted row */
+.points tr.qualify td {
+  background: var(--accent-soft);
+}
+
+/* Round the left and right ends of a highlighted row */
+.points tr.qualify td:first-child { border-radius: 12px 0 0 12px; }
+.points tr.qualify td:last-child  { border-radius: 0 12px 12px 0; }
+
+/* Small round badge for 1, 2, 3 */
+.rank {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #ffffff;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.pts {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+/* ===== SEMIFINALS ===== */
+.tag {
+  display: inline-block;
+  background: var(--accent-soft);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.semi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* team left, vs middle, team right */
+  gap: 8px;
+  font-weight: 600;
+  padding: 10px 0;
+}
+
+/* Dashed line between the two semifinals */
+.semi + .semi {
+  border-top: 2px dashed var(--accent-soft);
+}
+
+.vs {
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* ===== MATCHES ===== */
+.match-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* team | score | team */
+  align-items: center;
+  gap: 8px;
+}
+
+.match-team.right {
+  text-align: right;
+}
+
+.winner {
+  font-weight: 800;
+}
+
+.score {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.match-meta {
+  font-size: 0.8rem;
+  text-align: center;
+  margin-top: 6px;
+}
+
+/* ===== TEAMS ===== */
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* 2 team cards per row */
+  gap: 12px;
+}
+
+.teams-grid .card {
+  margin-bottom: 0;
+}
+
+.team-list {
+  list-style: none;            /* remove default bullet dots */
+  font-size: 0.9rem;
+}
+
+/* Name on the left, price on the right, in one line */
+.player-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+/* Small soft pill for the auction price */
+.price {
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: var(--accent-soft);
+  padding: 0 8px;
+  border-radius: 999px;
+  white-space: nowrap;         /* keep "1.2 CR" on one line */
+}
+
+/* ===== MVP LIST ===== */
+.mvp-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-weight: 600;
+}
+
+.mvp-row + .mvp-row {
+  border-top: 2px dashed var(--accent-soft);
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center;
+  margin-top: 32px;
+}
+
+.btn {
+  display: inline-block;
+  margin-top: 10px;
+  background: #5865f2;               /* Discord blue */
+  color: #ffffff;
+  text-decoration: none;             /* remove link underline */
+  font-weight: 800;
+  padding: 10px 18px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  transition: transform 0.1s;        /* smooth press effect */
+}
+
+/* Pressed button effect */
+.btn:active {
+  transform: translateY(3px);
+}
+
+/* ===== RESPECT "REDUCE MOTION" SETTING ===== */
+/* Some people turn off animations in phone/PC settings, so we stop them here */
+@media (prefers-reduced-motion: reduce) {
+  .cloud, .bird, .mascot, .stage-pill::before {
+    animation: none;
+  }
+}
